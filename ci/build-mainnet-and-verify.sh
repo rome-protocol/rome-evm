@@ -19,9 +19,13 @@
 #
 # Env overrides:
 #   REF=<tag|branch|sha>   rome-evm ref to build (default main). It must carry the
-#                          fixed build stamps in program/build.rs; the audited
-#                          release tag audited-mainnet-2026-09-22 predates them
-#                          and only matches under MASK=1.
+#                          fixed build stamps in program/build.rs and the pinned
+#                          mollusk dependency, so this script builds main and
+#                          later. The audited release tag
+#                          audited-mainnet-2026-09-22 predates both: check it
+#                          with the script from the tag itself (git checkout
+#                          audited-mainnet-2026-09-22 &&
+#                          ci/build-mainnet-and-verify.sh), a masked compare.
 #                          A full 40-char commit SHA is accepted.
 #   MASK=1                 masked compare instead of the exact one
 #   REPO_URL=<git url>     default https://github.com/rome-protocol/rome-evm.git

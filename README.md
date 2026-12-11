@@ -518,7 +518,7 @@ solana program extend <PROGRAM_ID> <ADDITIONAL_BYTES>
 
 The deployed mainnet program `RomePq9X3iAoTr813HR7uRarafFDUJty6GdiEceYpzX` can be rebuilt from public source and compared against the on-chain bytes.
 
-**Source mapping.** The deployed binary's embedded build info reports git hash `8ea07c7d…`, a commit in Rome Protocol's internal repository. The tag **`audited-mainnet-2026-09-22`** in this repository holds the same code as that audited commit. Some comments were edited for publication, always line-for-line, so the compiled program is byte-identical: only the embedded build time and commit hash differ, and the verification masks both.
+**Source mapping.** The deployed binary's embedded build info reports git hash `8ea07c7d…`, a commit in Rome Protocol's internal repository. The tag **`audited-mainnet-2026-09-22`** in this repository holds the same code as that audited commit. Some comments were edited for publication, always line-for-line, so the compiled program is byte-identical: only the embedded build time and commit hash differ. Checking the tag itself therefore needs a masked compare, which the script from the tag performs (see below). On `main`, `program/build.rs` stamps the values found in the deployed binary, so the build matches exactly with no masking.
 
 You can inspect the embedded build info yourself:
 
@@ -572,7 +572,12 @@ solana-verify build . --library-name rome_evm --arch v3 \
 solana-verify get-executable-hash target/deploy/rome_evm.so   # 665c967b...cf8db
 ```
 
-`MASK=1 ci/build-mainnet-and-verify.sh` selects the older masked comparison (`ci/verify-program.sh ... --mask`), which zeroes the build timestamp and git hash inside the `ROME_BUILD_INFO` blob of both binaries before comparing. It is only needed for builds whose stamps differ from the deployed ones, such as the tag `audited-mainnet-2026-09-22`, which predates the fixed stamps.
+`MASK=1 ci/build-mainnet-and-verify.sh` selects the older masked comparison (`ci/verify-program.sh ... --mask`), which zeroes the build timestamp and git hash inside the `ROME_BUILD_INFO` blob of both binaries before comparing. It is only needed for builds whose stamps differ from the deployed ones. The tag `audited-mainnet-2026-09-22` is such a build, and it also predates the pinned `mollusk` dependency, so this script cannot build it. Check the tag with the script from the tag itself, which performs the masked compare:
+
+```bash
+git checkout audited-mainnet-2026-09-22
+ci/build-mainnet-and-verify.sh
+```
 
 ---
 

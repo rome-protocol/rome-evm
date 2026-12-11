@@ -21,14 +21,17 @@ with Rome's `evm` interpreter fork at `bd199cc1`. Halborn then reviewed the
 remediations through `b637afc4`, with `evm` pinned to `8941806` — the same
 `evm` revision this repository's `Cargo.lock` pins.
 
-**This repository ships the remediation-reviewed program.** Its `program/` tree
-is identical to the remediation-reviewed tree except for comments; no code line
-differs. The audited snapshot is tagged
+**This repository ships the remediation-reviewed program.** Its `program/src`
+and `macros/` trees are identical to the remediation-reviewed trees except for
+comments; no code line differs. The audited snapshot is tagged
 [`audited-mainnet-2026-09-22`](https://github.com/rome-protocol/rome-evm/releases/tag/audited-mainnet-2026-09-22).
-Commits on `main` after that tag touch `emulator/`, `docs/`, `audit/` and the
-build inputs only (see "Deployed program verification" below; nothing under
-`program/src` or `macros/`), so the statement holds for `main` as well — but the tag is the exact audited
-revision, and the build verification below is defined against it.
+Commits on `main` after that tag touch `emulator/`, `docs/`, `audit/`, the root
+`README.md` and `CONTRIBUTING.md`, and the build inputs (see "Deployed program
+verification" below); nothing under `program/src` or `macros/`, so the
+statement holds for those directories on `main` as well. `program/build.rs` and
+the Cargo manifests differ from the tag only in build inputs: the fixed build
+stamps, the `mollusk` source and the Solana version metadata. The tag is the
+exact audited revision, and the build verification below is defined against it.
 
 ## Deployed program verification
 
