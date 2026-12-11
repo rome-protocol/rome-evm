@@ -1,6 +1,7 @@
 // Reproducible-build stamps. The deployed mainnet program embeds exactly these
 // two values (ROME_BUILD_INFO); they are fixed here instead of being read from
 // git and the clock, so a rebuild of this source yields the deployed bytes.
+// A new release must update both constants.
 const GIT_HASH: &str = "8ea07c7d54352bfbb772fa1bc276564f0b3ea16c";
 const COMPILE_DATETIME: &str = "2026-09-22T21:43:30Z";
 

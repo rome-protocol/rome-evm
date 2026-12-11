@@ -69,7 +69,7 @@ prerequisites and options.
 Since then the build inputs have been fixed so that the unmasked executable hash
 of a rebuild equals the deployed one: `program/build.rs` stamps the build
 timestamp and git revision found in the deployed binary instead of reading the
-clock and git, and `mollusk` is a pinned git dependency. No file under
-`program/src`, `emulator/src` or `macros/` changed. A rebuild now reports
+clock and git, and `mollusk` is a pinned git dependency. This change
+touches no file under `program/src`, `emulator/src` or `macros/`. A rebuild now reports
 `665c967bd9cb61f809dbf97410a94d355ab674f7bc4d9083daadff7da48cf8db` without
 masking.

@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Reproducible-build check for the deployed mainnet program.
 #
-# Clones rome-evm at a ref (default: main), builds
+# Clones rome-evm at a ref (default: verifiable-mainnet-2026-09-22), builds
 # rome_evm.so with the `mainnet` feature using that ref's own ci/Dockerfile
 # (mollusk is a pinned git dependency, fetched by cargo), extracts it, and
 # compares it against the deployed mainnet program with verify-program.sh.
 # The compare is EXACT by default (get-program-hash vs get-executable-hash);
 # set MASK=1 for the datetime + git hash masked compare.
 #
-# Self-contained: both repos are cloned fresh over public HTTPS into
+# Self-contained: rome-evm is cloned fresh over public HTTPS into
 # ./rome-evm-audited-build in the CURRENT folder (kept after the run, refreshed
 # on re-run). No pre-existing local checkout is referenced. Requires docker and
 # git; solana-verify, the solana CLI and python3 are needed by verify-program.sh.
@@ -18,10 +18,12 @@
 #   RPC_URL     default $RPC_URL, else https://api.mainnet-beta.solana.com (public)
 #
 # Env overrides:
-#   REF=<tag|branch|sha>   rome-evm ref to build (default main). It must carry the
+#   REF=<tag|branch|sha>   rome-evm ref to build (default
+#                          verifiable-mainnet-2026-09-22). It must carry the
 #                          fixed build stamps in program/build.rs and the pinned
-#                          mollusk dependency, so this script builds main and
-#                          later. The audited release tag
+#                          mollusk dependency. Before that tag exists, check a
+#                          branch with REF=build-reproducible-mainnet. The
+#                          audited release tag
 #                          audited-mainnet-2026-09-22 predates both: check it
 #                          with the script from the tag itself (git checkout
 #                          audited-mainnet-2026-09-22 &&
@@ -35,7 +37,7 @@
 # Exit: propagates verify-program.sh (0 match, 1 differ, 2 setup error).
 set -euo pipefail
 
-REF="${REF:-main}"
+REF="${REF:-verifiable-mainnet-2026-09-22}"
 FEATURES=mainnet
 REPO_URL="${REPO_URL:-https://github.com/rome-protocol/rome-evm.git}"
 PROGRAM_ID="${1:-RomePq9X3iAoTr813HR7uRarafFDUJty6GdiEceYpzX}"
