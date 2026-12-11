@@ -62,3 +62,7 @@ base64 = { version = "0.22" }
 [patch.crates-io.solana-get-sysvar]
 git = "https://github.com/rome-protocol/solana-get-sysvar"
 branch = "host-sysvar-registry"
+
+# Solana CLI version the deployed program was built with (read by solana-verify).
+[workspace.metadata.cli]
+solana = "4.3.0"

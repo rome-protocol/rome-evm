@@ -64,17 +64,12 @@ FROM toolchain AS build
 ARG FEATURES
 ARG PLATFORM_TOOLS_VERSION
 
-# rome-evm and its extracted mollusk crate must be siblings in the build
-# context — the path dep `mollusk = { path = "../../mollusk" }` in
-# program/Cargo.toml and emulator/Cargo.toml resolves relative to this layout.
+# mollusk is a git dependency pinned by rev in program/Cargo.toml and
+# emulator/Cargo.toml, so the build context needs rome-evm only.
 #
-# .git must survive into the image: program/build.rs shells `git rev-parse HEAD`
-# to stamp GIT_HASH, which rome_buildInfo reports. A .dockerignore excluding it
-# does not fail the build — it silently bakes an empty hash. Note a
-# .dockerignore here would be dead anyway: Docker reads it from the CONTEXT
-# root, which is the parent holding both checkouts, not this repo.
+# program/build.rs stamps fixed values (it reads neither git nor the clock), so
+# the build output does not depend on the checkout's git state.
 COPY rome-evm /opt/rome-evm
-COPY mollusk /opt/mollusk
 
 WORKDIR /opt/rome-evm/program
 # `ci` is no longer a default feature of the program crate; enable it explicitly

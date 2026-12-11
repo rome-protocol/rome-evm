@@ -37,7 +37,7 @@ solana-get-sysvar = { workspace = true }
 # 4.x's re-exported `Sysvar` trait routes through). See stubs.rs.
 solana-sysvar = "=3.1.1"
 
-mollusk = { path = "../../mollusk" }
+mollusk = { git = "https://github.com/rome-protocol/mollusk", rev = "a1372d3e9ca4750eb44436ea88f0fae922d7b1f6" }
 mollusk-svm = { workspace = true }
 mollusk-svm-result = { workspace = true }
 

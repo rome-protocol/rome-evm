@@ -2763,6 +2763,7 @@ dependencies = [
 [[package]]
 name = "mollusk"
 version = "0.1.0"
+source = "git+https://github.com/rome-protocol/mollusk?rev=a1372d3e9ca4750eb44436ea88f0fae922d7b1f6#a1372d3e9ca4750eb44436ea88f0fae922d7b1f6"
 dependencies = [
  "mollusk-svm",
  "mollusk-svm-result",
