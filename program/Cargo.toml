@@ -53,7 +53,7 @@ solana-client = { workspace = true }
 bincode = { workspace = true }
 solana-account = { workspace = true }
 ed25519-dalek = { workspace = true }
-mollusk = { path = "../../mollusk" }
+mollusk = { git = "https://github.com/rome-protocol/mollusk", rev = "a1372d3e9ca4750eb44436ea88f0fae922d7b1f6" }
 solana-get-sysvar = { workspace = true }
 # Pinned to the exact version spl-token-2022 11.0.0 resolves (its own
 # `solana-sysvar = "3.0.0"` pin) — see emulator/Cargo.toml for why this is a

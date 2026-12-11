@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Reproducible-build check for the deployed mainnet program.
 #
-# Clones rome-evm at a pinned ref (default: the audited release tag) and
-# mollusk at a pinned commit, builds rome_evm.so with the `mainnet` feature
-# using that ref's own ci/Dockerfile, extracts it, and compares it against the
-# deployed mainnet program with verify-program.sh --mask (datetime + git hash
-# masked, so a same-toolchain rebuild matches despite build-time metadata).
+# Clones rome-evm at a ref (default: main), builds
+# rome_evm.so with the `mainnet` feature using that ref's own ci/Dockerfile
+# (mollusk is a pinned git dependency, fetched by cargo), extracts it, and
+# compares it against the deployed mainnet program with verify-program.sh.
+# The compare is EXACT by default (get-program-hash vs get-executable-hash);
+# set MASK=1 for the datetime + git hash masked compare.
 #
 # Self-contained: both repos are cloned fresh over public HTTPS into
 # ./rome-evm-audited-build in the CURRENT folder (kept after the run, refreshed
@@ -17,23 +18,22 @@
 #   RPC_URL     default $RPC_URL, else https://api.mainnet-beta.solana.com (public)
 #
 # Env overrides:
-#   REF=<tag|branch|sha>   rome-evm ref to build (default audited-mainnet-2026-09-22,
-#                          the audited release tag).
+#   REF=<tag|branch|sha>   rome-evm ref to build (default main). It must carry the
+#                          fixed build stamps in program/build.rs; the audited
+#                          release tag audited-mainnet-2026-09-22 predates them
+#                          and only matches under MASK=1.
 #                          A full 40-char commit SHA is accepted.
-#   MOLLUSK_REF=<sha|ref>  mollusk ref (default a1372d3e9ca4750eb44436ea88f0fae922d7b1f6)
+#   MASK=1                 masked compare instead of the exact one
 #   REPO_URL=<git url>     default https://github.com/rome-protocol/rome-evm.git
-#   MOLLUSK_URL=<git url>  default https://github.com/rome-protocol/mollusk.git
 #   RPC_URL=<url>          RPC endpoint when not given as the 2nd argument
 #   CTX=<dir>              clone/build dir (default ./rome-evm-audited-build)
 #   VERIFY=<path>          verify-program.sh (default: the one in the cloned ref)
 # Exit: propagates verify-program.sh (0 match, 1 differ, 2 setup error).
 set -euo pipefail
 
-REF="${REF:-audited-mainnet-2026-09-22}"
-MOLLUSK_REF="${MOLLUSK_REF:-a1372d3e9ca4750eb44436ea88f0fae922d7b1f6}"
+REF="${REF:-main}"
 FEATURES=mainnet
 REPO_URL="${REPO_URL:-https://github.com/rome-protocol/rome-evm.git}"
-MOLLUSK_URL="${MOLLUSK_URL:-https://github.com/rome-protocol/mollusk.git}"
 PROGRAM_ID="${1:-RomePq9X3iAoTr813HR7uRarafFDUJty6GdiEceYpzX}"
 RPC="${2:-${RPC_URL:-https://api.mainnet-beta.solana.com}}"
 CTX="${CTX:-$PWD/rome-evm-audited-build}"
@@ -77,12 +77,8 @@ fetch_ref() {
 echo ">> clone into current folder: $CTX  (from GitHub; kept after run)"
 prepare_ctx "$CTX"
 fetch_ref "$REPO_URL"    "$REF"         "$CTX/rome-evm"
-fetch_ref "$MOLLUSK_URL" "$MOLLUSK_REF" "$CTX/mollusk"
-rm -rf "$CTX/mollusk/target"
 SHA=$(git -C "$CTX/rome-evm" rev-parse HEAD)
-MOLLUSK_SHA=$(git -C "$CTX/mollusk" rev-parse HEAD)
 echo "   rome-evm@$REF -> $SHA"
-echo "   mollusk@$MOLLUSK_REF -> $MOLLUSK_SHA"
 
 # verify-program.sh comes from the cloned ref (ci/verify-program.sh).
 VERIFY="${VERIFY:-$CTX/rome-evm/ci/verify-program.sh}"
@@ -103,5 +99,8 @@ docker cp "$cid:/opt/rome-evm/target/deploy/rome_evm.so" "$OUT"
 docker rm -f "$cid" >/dev/null
 ls -la "$OUT"
 
-echo ">> verify (--mask) against $PROGRAM_ID on $RPC"
-exec "$VERIFY" "$PROGRAM_ID" "$OUT" "$RPC" --mask
+echo ">> verify against $PROGRAM_ID on $RPC"
+if [ "${MASK:-}" = "1" ]; then
+  exec "$VERIFY" "$PROGRAM_ID" "$OUT" "$RPC" --mask
+fi
+exec "$VERIFY" "$PROGRAM_ID" "$OUT" "$RPC"

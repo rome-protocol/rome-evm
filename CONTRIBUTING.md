@@ -26,15 +26,10 @@ You are welcome to build and test the code locally for personal, non-commercial 
 
 ### Layout
 
-The `mollusk` crate is a required path dependency (`../../mollusk` from `program/` and `emulator/`), so it must be checked out next to this repository:
+The `mollusk` crate is a git dependency pinned by revision in `program/Cargo.toml` and `emulator/Cargo.toml`. Cargo fetches it, so a single clone is enough:
 
 ```bash
-mkdir rome && cd rome
 git clone https://github.com/rome-protocol/rome-evm.git
-git clone https://github.com/rome-protocol/mollusk.git
-# rome/
-# ├── rome-evm/
-# └── mollusk/
 ```
 
 ### Toolchain

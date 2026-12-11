@@ -1,20 +1,17 @@
-use std::{
-    process::Command,
-};
+// Reproducible-build stamps. The deployed mainnet program embeds exactly these
+// two values (ROME_BUILD_INFO); they are fixed here instead of being read from
+// git and the clock, so a rebuild of this source yields the deployed bytes.
+const GIT_HASH: &str = "8ea07c7d54352bfbb772fa1bc276564f0b3ea16c";
+const COMPILE_DATETIME: &str = "2026-09-22T21:43:30Z";
 
 fn main() {
-    let output = Command::new("git").args(&["rev-parse", "HEAD"]).output().unwrap();
-    let git_hash = String::from_utf8(output.stdout).unwrap();
     let rustc_version = compile_time::rustc_version_str!();
-    let compile_datetime = compile_time::datetime_str!();
 
-    println!("cargo:rustc-env=GIT_HASH={}", git_hash);
+    println!("cargo:rustc-env=GIT_HASH={}", GIT_HASH);
     println!("cargo:rustc-env=CARGO_CFG_FEATURE={}", features());
     println!("cargo:rustc-env=RUSTC_VERSION={}", rustc_version);
-    println!("cargo:rustc-env=COMPILE_DATETIME={}", compile_datetime);
+    println!("cargo:rustc-env=COMPILE_DATETIME={}", COMPILE_DATETIME);
 
-    println!("cargo:rerun-if-changed=../.git/HEAD");
-    println!("cargo:rerun-if-changed=../.git/refs");
     println!("cargo:rerun-if-changed=build.rs");
 }
 

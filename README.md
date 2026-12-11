@@ -421,18 +421,10 @@ The build environment is pinned in [`ci/Dockerfile`](ci/Dockerfile) and [`rust-t
 | Solana / Agave CLI (`cargo-build-sbf`) | v4.3.0 (anza release) |
 | SBF platform-tools | v1.57 (passed explicitly as `--tools-version v1.57`) |
 
-**The `mollusk` crate must be checked out as a sibling of this repository.** Both `program/Cargo.toml` and `emulator/Cargo.toml` depend on it by path (`../../mollusk`), so every cargo command in this workspace fails without it:
-
-```
-parent/
-├── rome-evm/    # this repository
-└── mollusk/     # https://github.com/rome-protocol/mollusk
-```
+The `mollusk` crate is a git dependency pinned by revision in `program/Cargo.toml` and `emulator/Cargo.toml`; cargo fetches it, so a single clone of this repository is enough:
 
 ```bash
-mkdir rome && cd rome
 git clone https://github.com/rome-protocol/rome-evm.git
-git clone https://github.com/rome-protocol/mollusk.git
 ```
 
 ### Build
@@ -550,27 +542,37 @@ strings onchain.so | grep -A5 '<<ROME_BUILD_INFO>>'
 ```bash
 ci/build-mainnet-and-verify.sh
 # optional: ci/build-mainnet-and-verify.sh [PROGRAM_ID] [RPC_URL] [OUT_PATH]
-# env: REF (default audited-mainnet-2026-09-22), MOLLUSK_REF (pinned commit),
+# env: REF (default main), MASK (1 = masked compare),
 #      RPC_URL (default https://api.mainnet-beta.solana.com), CTX (build dir)
 ```
 
 The script:
 
-1. clones `rome-evm` at `REF` (default tag `audited-mainnet-2026-09-22`) and `mollusk` at a pinned commit over HTTPS into `./rome-evm-audited-build/`;
+1. clones `rome-evm` at `REF` (default `main`) over HTTPS into `./rome-evm-audited-build/`;
 2. builds the program with the `mainnet` feature, using that ref's own `ci/Dockerfile` (Rust 1.93.1, Agave v4.3.0, platform-tools v1.57, `--locked`), which also runs the test suite;
-3. extracts `rome_evm.so` and runs `ci/verify-program.sh <PROGRAM_ID> <so> <RPC> --mask`.
+3. extracts `rome_evm.so` and runs `ci/verify-program.sh <PROGRAM_ID> <so> <RPC>`, an exact comparison of `get-program-hash` (on-chain) against `get-executable-hash` (local file).
 
-`--mask` dumps the on-chain program, zeroes the build timestamp and git hash inside the `ROME_BUILD_INFO` blob of both binaries, and compares the `solana-verify` executable hashes. Masking cannot hide a different compiler, different features or different code.
+`program/build.rs` stamps `GIT_HASH` and `COMPILE_DATETIME` with the values found in the deployed binary (it reads neither git nor the clock), so the rebuild is byte for byte the deployed program.
 
 **Expected result:**
 
 ```
-on-chain masked : <hash>
-local    masked : <same hash>
-MATCH (datetime+git masked)
+on-chain : 665c967bd9cb61f809dbf97410a94d355ab674f7bc4d9083daadff7da48cf8db
+local    : 665c967bd9cb61f809dbf97410a94d355ab674f7bc4d9083daadff7da48cf8db
+MATCH
 ```
 
-with exit code `0`. Exit code `1` (`DIFFER`) means a real code or toolchain difference, and `2` means a setup error. `ci/verify-program.sh` can also be run on its own against any `.so` you have built: without `--mask` it does an exact `get-program-hash` vs `get-executable-hash` comparison.
+with exit code `0`. Exit code `1` (`DIFFER`) means a real code or toolchain difference, and `2` means a setup error.
+
+`solana-verify` reproduces the same hash. The workspace sets `[workspace.metadata.cli] solana = "4.3.0"`, which selects the `solanafoundation/solana-verifiable-build:4.3.0` image:
+
+```bash
+solana-verify build . --library-name rome_evm --arch v3 \
+  -- --features mainnet,custom-heap --no-default-features
+solana-verify get-executable-hash target/deploy/rome_evm.so   # 665c967b...cf8db
+```
+
+`MASK=1 ci/build-mainnet-and-verify.sh` selects the older masked comparison (`ci/verify-program.sh ... --mask`), which zeroes the build timestamp and git hash inside the `ROME_BUILD_INFO` blob of both binaries before comparing. It is only needed for builds whose stamps differ from the deployed ones, such as the tag `audited-mainnet-2026-09-22`, which predates the fixed stamps.
 
 ---
 

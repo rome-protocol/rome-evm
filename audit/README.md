@@ -25,8 +25,9 @@ remediations through `b637afc4`, with `evm` pinned to `8941806` — the same
 is identical to the remediation-reviewed tree except for comments; no code line
 differs. The audited snapshot is tagged
 [`audited-mainnet-2026-09-22`](https://github.com/rome-protocol/rome-evm/releases/tag/audited-mainnet-2026-09-22).
-Commits on `main` after that tag touch `emulator/`, `docs/` and `audit/` only,
-so the statement holds for `main` as well — but the tag is the exact audited
+Commits on `main` after that tag touch `emulator/`, `docs/`, `audit/` and the
+build inputs only (see "Deployed program verification" below; nothing under
+`program/src` or `macros/`), so the statement holds for `main` as well — but the tag is the exact audited
 revision, and the build verification below is defined against it.
 
 ## Deployed program verification
@@ -61,3 +62,11 @@ ci/build-mainnet-and-verify.sh
 
 See [Verifying the Mainnet Build](../README.md#verifying-the-mainnet-build) for
 prerequisites and options.
+
+Since then the build inputs have been fixed so that the unmasked executable hash
+of a rebuild equals the deployed one: `program/build.rs` stamps the build
+timestamp and git revision found in the deployed binary instead of reading the
+clock and git, and `mollusk` is a pinned git dependency. No file under
+`program/src`, `emulator/src` or `macros/` changed. A rebuild now reports
+`665c967bd9cb61f809dbf97410a94d355ab674f7bc4d9083daadff7da48cf8db` without
+masking.
